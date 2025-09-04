@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Appointments</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="view-appointments">
+        <h2>View Appointments</h2>
+        <p><a href="book-appointment.html">← Book New Appointment</a></p>
+        <table id="appointments-table">
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Teacher Name</th>
+                    <th>Appointment Date</th>
+                    <th>Appointment Time</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="appointments-list">
+                <!-- Appointments will be dynamically added here -->
+            </tbody>
+        </table>
+    </div>
+
+    <script type="module">
+        // ---------------- FIREBASE IMPORTS ----------------
+        import { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+      
+        // ---------------- FIREBASE CONFIG ----------------
+        const firebaseConfig = {
+          apiKey: "AIzaSyCQwDHL_pDqdYAsjnWhOePAbRU0pcs0IHM",
+          authDomain: "studentteacher-f9b82.firebaseapp.com",
+          projectId: "studentteacher-f9b82",
+          storageBucket: "studentteacher-f9b82.firebasestorage.app",
+          messagingSenderId: "767898821567",
+          appId: "1:767898821567:web:42093ce022c48b55aeb70a",
+          measurementId: "G-K7J7JW97JS"
+        };
+      
+        // ---------------- INIT ----------------
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+      
+        // ---------------- FETCH APPOINTMENTS ----------------
+        async function loadAppointments() {
+          const tableBody = document.getElementById("appointments-list");
+          tableBody.innerHTML = ""; // clear existing rows
+      
+          try {
+            const querySnapshot = await getDocs(collection(db, "appointments"));
+            querySnapshot.forEach((doc) => {
+              const data = doc.data();
+      
+              const row = document.createElement("tr");
+              row.setAttribute("data-id", doc.id);
+              row.innerHTML = `
+                <td>${data.studentName || "N/A"}</td>
+                <td>${data.teacherName || "N/A"}</td>
+                <td>${data.appointmentDate || "N/A"}</td>
+                <td>${data.appointmentTime || "N/A"}</td>
+                <td><span class="status-badge status-${(data.status || "Pending").toLowerCase()}">${data.status || "Pending"}</span></td>
+                <td>
+                  <button class="action-btn approve-btn" data-action="approve" data-id="${doc.id}">Approve</button>
+                  <button class="action-btn delete-btn" data-action="delete" data-id="${doc.id}">Delete</button>
+                </td>
+              `;
+              tableBody.appendChild(row);
+            });
+          } catch (error) {
+            console.error("Error fetching appointments:", error);
+          }
+        }
+      
+        // ---------------- EVENT HANDLERS ----------------
+        function attachEventHandlers() {
+          const tableBody = document.getElementById("appointments-list");
+          tableBody.addEventListener("click", async (e) => {
+            const target = e.target;
+            if (!target.classList.contains("action-btn")) return;
+            
+            const action = target.getAttribute("data-action");
+            const docId = target.getAttribute("data-id");
+            
+            if (!action || !docId) return;
+            
+            const docRef = doc(db, "appointments", docId);
+            
+            try {
+              if (action === "approve") {
+                await updateDoc(docRef, { status: "Approved" });
+                alert("✅ Appointment approved successfully!");
+              } else if (action === "delete") {
+                if (confirm("Are you sure you want to delete this appointment?")) {
+                  await deleteDoc(docRef);
+                  alert("✅ Appointment deleted successfully!");
+                }
+              }
+              // Reload appointments after action
+              loadAppointments();
+            } catch (error) {
+              console.error("Error performing action:", error);
+              alert("❌ Error: " + error.message);
+            }
+          });
+        }
+
+        // Load when page opens
+        loadAppointments();
+        attachEventHandlers();
+      </script>
+      
+</body>
+</html>

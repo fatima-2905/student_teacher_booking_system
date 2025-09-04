@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="book-appointment">
+        <h2>Book Appointment</h2>
+        <p><a href="view-appointments.html">← View All Appointments</a></p>
+        <form id="appointment-form">
+            <label for="student-name">Student Name:</label>
+            <input type="text" id="student-name" required><br><br>
+            
+            <label for="teacher-name">Teacher Name:</label>
+            <input type="text" id="teacher-name" required><br><br>
+            
+            <label for="appointment-date">Appointment Date:</label>
+            <input type="date" id="appointment-date" required><br><br>
+            
+            <label for="appointment-time">Appointment Time:</label>
+            <input type="time" id="appointment-time" required><br><br>            
+            
+            <button type="submit" id="book-appointment-button">Book Appointment</button>
+            <p><a href="view-appointments.html">View Appointments</a></p>
+        </form>
+    </div>
+
+    <script type="module">
+        // Import Firebase SDK
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    
+        // ✅ Correct Firebase config for studentteacher-f9b82
+        const firebaseConfig = {
+          apiKey: "AIzaSyCQwDHL_pDqdYAsjnWhOePAbRU0pcs0IHM",
+          authDomain: "studentteacher-f9b82.firebaseapp.com",
+          projectId: "studentteacher-f9b82",
+          storageBucket: "studentteacher-f9b82.firebasestorage.app",
+          messagingSenderId: "767898821567",
+          appId: "1:767898821567:web:42093ce022c48b55aeb70a",
+          measurementId: "G-K7J7JW97JS"
+        };
+    
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+    
+        console.log("Firestore initialized:", db);
+    
+        // Handle form submission
+        document.getElementById("appointment-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+    
+          const studentName = document.getElementById("student-name").value;
+          const teacherName = document.getElementById("teacher-name").value;
+          const date = document.getElementById("appointment-date").value;
+          const time = document.getElementById("appointment-time").value;
+    
+          try {
+            const docRef = await addDoc(collection(db, "appointments"), {
+              studentName,
+              teacherName,
+              appointmentDate: date,
+              appointmentTime: time,
+              status: "Pending",
+              createdAt: serverTimestamp()
+            });
+    
+            console.log("Appointment saved with ID:", docRef.id);
+            alert("✅ Appointment booked successfully!");
+            document.getElementById("appointment-form").reset();
+          } catch (error) {
+            console.error("❌ Error booking appointment:", error);
+            alert("Error: " + error.message);
+          }
+        });
+      </script>
+      
+      
+</body>
+</html>
